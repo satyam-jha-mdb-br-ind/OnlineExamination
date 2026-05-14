@@ -1,0 +1,91 @@
+@model OnlineExamination.Application.DTOs.Exam.CreateExamDto
+@{
+    ViewData["Title"] = "Create Exam";
+}
+
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-lg-8">
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a asp-action="Index">Exams</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Create New</li>
+            </ol>
+        </nav>
+
+        <div class="ep-card border-0 shadow-premium">
+            <div class="ep-card-header bg-white border-0 pt-4 px-4">
+                <h3 class="fw-800 mb-0">Create New <span class="text-primary">Exam</span></h3>
+                <p class="text-slate-500 small mb-0">Define the core parameters for your examination.</p>
+            </div>
+            <div class="ep-card-body p-4 p-md-5">
+                <form asp-action="Create" method="post" id="createExamForm" onsubmit="setBtnLoading('submitBtn')">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 small py-2 mb-4"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Title" class="form-label">Examination Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g., Mathematics Midterm 2024" />
+                        <span asp-validation-for="Title" class="text-danger small mt-1 d-block"></span>
+                        <div class="form-text small text-slate-400">Keep it descriptive and professional.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="form-label">Description (Optional)</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Briefly explain what this exam covers..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="form-group mb-0">
+                                <label asp-for="DurationMinutes" class="form-label">Duration (Minutes)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-slate-50 border-end-0 text-slate-400">
+                                        <i class="bi bi-clock"></i>
+                                    </span>
+                                    <input asp-for="DurationMinutes" class="form-control border-start-0 ps-0" placeholder="60" />
+                                </div>
+                                <span asp-validation-for="DurationMinutes" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-0">
+                                <label asp-for="TotalMarks" class="form-label">Total Marks</label>
+                                <input asp-for="TotalMarks" class="form-control" placeholder="100" />
+                                <span asp-validation-for="TotalMarks" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group mb-0">
+                                <label asp-for="ScheduledAt" class="form-label">Scheduled Date/Time</label>
+                                <input asp-for="ScheduledAt" type="datetime-local" class="form-control" />
+                                <span asp-validation-for="ScheduledAt" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label asp-for="Status" class="form-label">Initial Exam Status</label>
+                        <select asp-for="Status" class="form-select">
+                            <option value="Draft">Draft (Design mode)</option>
+                            <option value="Published">Active (Visible to students)</option>
+                            <option value="Closed">Completed / Closed</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="d-flex gap-3 pt-4 border-top">
+                        <button type="submit" id="submitBtn" class="btn btn-primary px-5 py-3 flex-grow-1">
+                            Save and Continue <i class="bi bi-arrow-right"></i>
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline px-4 py-3">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

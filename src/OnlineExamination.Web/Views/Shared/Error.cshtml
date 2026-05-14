@@ -1,0 +1,32 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container section-padding animate-fade-in">
+    <div class="ep-card p-4 p-md-5 mx-auto" style="max-width: 820px;">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="brand-icon" style="width: 46px; height: 46px;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h1 class="h3 fw-800 mb-0">Something went wrong</h1>
+        </div>
+
+        <p class="text-slate-500 mb-4">An error occurred while processing your request.</p>
+
+        @if (Model.ShowRequestId)
+        {
+            <div class="alert alert-light border mb-4">
+                <strong>Request ID:</strong> <code>@Model.RequestId</code>
+            </div>
+        }
+
+        <h2 class="h6 fw-700">Development Mode</h2>
+        <p class="text-slate-500 mb-2">
+            Switching to <strong>Development</strong> environment shows detailed diagnostics for this failure.
+        </p>
+        <p class="text-slate-500 mb-0">
+            Do not enable Development in production. For local debugging, set <strong>ASPNETCORE_ENVIRONMENT</strong> to <strong>Development</strong> and restart the app.
+        </p>
+    </div>
+</div>

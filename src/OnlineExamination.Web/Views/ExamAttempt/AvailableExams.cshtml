@@ -1,0 +1,63 @@
+@model IEnumerable<OnlineExamination.Application.DTOs.ExamAttempt.AvailableExamDto>
+@{
+    ViewData["Title"] = "Available Examinations";
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="fw-800 mb-1">Available <span class="text-primary">Tests</span></h1>
+            <p class="text-slate-500 mb-0">Select an examination to begin. Good luck with your journey.</p>
+        </div>
+        <div class="brand-icon" style="width: 48px; height: 48px;">
+            <i class="bi bi-pencil-square fs-4"></i>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="ep-card border-0 shadow-sm p-5 text-center">
+            <i class="bi bi-journal-x fs-1 text-slate-200 d-block mb-3"></i>
+            <h4 class="fw-bold">No Tests Available</h4>
+            <p class="text-slate-500">Check back later for new assignments from your teachers.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var exam in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="ep-card h-100 overflow-hidden d-flex flex-column hover-lift">
+                        <div class="p-4 flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge badge-info">Professional</span>
+                                <div class="text-slate-400 small"><i class="bi bi-clock me-1"></i> @exam.DurationMinutes m</div>
+                            </div>
+                            <h5 class="fw-800 text-slate-800 mb-2">@exam.Title</h5>
+                            <p class="text-slate-500 small mb-0 line-clamp-3">
+                                @(string.IsNullOrEmpty(exam.Description) ? "Comprehensive assessment covering core module topics and practical applications." : exam.Description)
+                            </p>
+                        </div>
+                        <div class="p-4 pt-0 border-top-0">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="brand-icon bg-slate-100 text-slate-600" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                        <i class="bi bi-list-task"></i>
+                                    </div>
+                                    <span class="small fw-600 text-slate-700">@exam.QuestionCount Questions</span>
+                                </div>
+                            </div>
+                            <form asp-action="Start" asp-route-examId="@exam.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                                    Start Examination <i class="bi bi-arrow-right ms-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OnlineExamination.Application/OnlineExamination.Application.csproj" />
+    <Project Path="src/OnlineExamination.Domain/OnlineExamination.Domain.csproj" />
+    <Project Path="src/OnlineExamination.Infrastructure/OnlineExamination.Infrastructure.csproj" />
+    <Project Path="src/OnlineExamination.Web/OnlineExamination.Web.csproj" />
+  </Folder>
+</Solution>

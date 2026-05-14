@@ -1,0 +1,220 @@
+/* 
+==================================================
+EXAMPORTAL — AUTHENTICATION STYLES (CSS)
+==================================================
+Premium styles for Login, Register, and password views.
+Features elegant split layouts, glassmorphism cards,
+custom glowing inputs, and validation feedback.
+==================================================
+*/
+
+/* --- Split Layout Container --- */
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    width: 100%;
+}
+
+.auth-side-banner {
+    flex: 1;
+    background: linear-gradient(135deg, var(--slate-900) 0%, var(--black) 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4rem;
+    color: var(--white);
+}
+
+@media (max-width: 992px) {
+    .auth-side-banner {
+        display: none;
+    }
+}
+
+.auth-banner-bg {
+    position: absolute;
+    top: -10%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(0,0,0,0) 70%);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+.auth-banner-content {
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+}
+
+.auth-banner-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.03em;
+    background: linear-gradient(to right, #fff, var(--slate-300));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.auth-banner-subtitle {
+    font-size: 1.125rem;
+    color: var(--slate-300);
+    line-height: 1.6;
+}
+
+.auth-form-side {
+    flex: 1;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    background: var(--white);
+}
+
+@media (max-width: 992px) {
+    .auth-form-side {
+        max-width: 100%;
+        background: var(--bg-main);
+    }
+}
+
+/* --- Auth Card / Box --- */
+.auth-box {
+    width: 100%;
+    max-width: 420px;
+}
+
+@media (max-width: 992px) {
+    .auth-box {
+        background: var(--white);
+        padding: 2.5rem;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-main);
+    }
+}
+
+.auth-header {
+    margin-bottom: 2.5rem;
+}
+
+.auth-title {
+    font-size: 1.875rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.03em;
+}
+
+.auth-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+/* --- Premium Inputs with Inner Icons/Toggles --- */
+.input-icon-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon-group .form-control {
+    padding-right: 2.5rem;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.toggle-password:hover {
+    color: var(--primary);
+}
+
+/* --- Validation Styling Overrides --- */
+.field-validation-error {
+    color: var(--danger);
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-top: 0.35rem;
+    display: block;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.input-validation-error {
+    border-color: var(--danger) !important;
+    background-image: none !important;
+}
+
+.input-validation-error:focus {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+}
+
+.validation-summary-errors {
+    background: #fef2f2;
+    border-left: 4px solid var(--danger);
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.5rem;
+}
+
+.validation-summary-errors ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.validation-summary-errors li {
+    color: #991b1b;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* --- Auth Footer Links --- */
+.auth-footer {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.auth-footer a {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: var(--slate-300);
+}
+
+.divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid var(--slate-200);
+}
+
+.divider:not(:empty)::before { margin-right: .75em; }
+.divider:not(:empty)::after { margin-left: .75em; }

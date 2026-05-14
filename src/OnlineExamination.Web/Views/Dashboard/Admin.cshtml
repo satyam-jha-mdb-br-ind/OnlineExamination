@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container animate-fade-in py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-6 fw-800 mb-1">System <span class="text-primary">Overview</span></h1>
+            <p class="text-slate-500 mb-0">Platform performance and management metrics.</p>
+        </div>
+        <div class="badge badge-success">System Online</div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="metric-card"><p class="small text-slate-500 mb-1">Total Users</p><h3 class="fw-800 mb-0">1,284</h3></div></div>
+        <div class="col-md-3"><div class="metric-card"><p class="small text-slate-500 mb-1">Active Exams</p><h3 class="fw-800 mb-0">42</h3></div></div>
+        <div class="col-md-3"><div class="metric-card"><p class="small text-slate-500 mb-1">Teachers</p><h3 class="fw-800 mb-0">86</h3></div></div>
+        <div class="col-md-3"><div class="metric-card"><p class="small text-slate-500 mb-1">Students</p><h3 class="fw-800 mb-0">1,198</h3></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="ep-card p-4 h-100">
+                <h5 class="fw-700 mb-3">Quick Management</h5>
+                <div class="d-grid gap-2">
+                    <a asp-controller="Admin" asp-action="Teachers" class="btn btn-primary text-start"><i class="bi bi-people-fill me-2"></i>Teacher Approval</a>
+                    <a asp-controller="Exam" asp-action="Index" class="btn btn-outline text-start">All Examinations</a>
+                    <a href="#" class="btn btn-outline text-start">Security Logs</a>
+                    <div class="mt-3 p-3 rounded-3 bg-slate-50 border small">
+                        <span class="text-slate-500">System Developed by:</span><br/>
+                        <strong class="text-primary">Satyam Jha</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="ep-card h-100">
+                <div class="ep-card-header"><h5 class="mb-0 fw-700">Recent System Activity</h5></div>
+                <div class="ep-card-body">
+                    <div class="timeline-item"><div class="fw-600">Exam "Final Mathematics 2026" published</div><div class="small text-slate-500">By Prof. Sarah Johnson • 2 mins ago</div></div>
+                    <div class="timeline-item"><div class="fw-600">12 new student registrations</div><div class="small text-slate-500">System auto-process • 15 mins ago</div></div>
+                    <div class="timeline-item mb-0"><div class="fw-600">Failed login attempt detected</div><div class="small text-slate-500">IP: 192.168.1.45 • 1 hour ago</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,653 @@
+@using OnlineExamination.Application.DTOs.ExamAttempt
+@using OnlineExamination.Domain.Enums
+@model ExamTakingDto
+@{
+    ViewData["Title"] = "Taking: " + Model.ExamTitle;
+    Layout = "_Layout";
+}
+
+<div id="start-overlay" class="fixed-inset d-flex align-items-center justify-content-center bg-dark" style="z-index: 9999;">
+    <div class="card-glass p-5 text-center max-w-500">
+        <div class="mb-4">
+            <i class="bi bi-shield-lock display-1 text-primary"></i>
+        </div>
+        <h2 class="fw-bold mb-3">Secure Exam Mode</h2>
+        <p class="text-secondary mb-4">
+            This exam requires <strong>Full Screen Mode</strong>. <br/>
+            Switching tabs, exiting full screen, or using shortcuts will be logged as violations.
+        </p>
+        <button onclick="enterSecureMode()" class="btn btn-primary btn-lg px-5 py-3 w-100">
+            <i class="bi bi-play-fill me-2"></i>Begin Exam Now
+        </button>
+    </div>
+</div>
+
+<div class="exam-container animate-fade-in d-none" id="main-exam-content">
+    <!-- Exam Header: Stats & Timer -->
+    <div class="exam-header sticky-top">
+        <div class="container-fluid px-4 py-3 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="exam-badge">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">@Model.ExamTitle</h5>
+                    <div class="text-secondary small">
+                        <span id="progress-text">Progress: 0/@Model.Questions.Count</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                <!-- Timer -->
+                <div class="timer-wrapper d-flex align-items-center gap-2" id="exam-timer">
+                    <div class="timer-icon">
+                        <i class="bi bi-alarm"></i>
+                    </div>
+                    <div class="timer-display">
+                        <span id="timer-minutes">00</span>:<span id="timer-seconds">00</span>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#submitModal">
+                    <i class="bi bi-send me-2"></i>Submit
+                </button>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="progress rounded-0" style="height: 4px; background: rgba(255,255,255,0.05);">
+            <div id="exam-progress-bar" class="progress-bar bg-accent" role="progressbar" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 py-4">
+        <div class="row g-4">
+            <!-- Sidebar: Question Navigator -->
+            <div class="col-lg-3 order-lg-1">
+                <div class="card-glass h-100">
+                    <div class="card-header py-3">
+                        <h6 class="mb-0 fw-bold">Questions</h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="question-grid" id="question-nav">
+                            @for (int i = 0; i < Model.Questions.Count; i++)
+                            {
+                                var q = Model.Questions[i];
+                                <button type="button" 
+                                        class="nav-btn @(q.SelectedOptionId != null ? "answered" : "") @(i == 0 ? "active" : "")" 
+                                        data-index="@i"
+                                        id="nav-q-@i"
+                                        onclick="showQuestion(@i)">
+                                    @(i + 1)
+                                </button>
+                            }
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top border-subtle">
+                            <div class="d-flex align-items-center gap-2 small text-secondary mb-2">
+                                <div class="nav-btn answered sm"></div> <span>Answered</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 small text-secondary mb-2">
+                                <div class="nav-btn sm"></div> <span>Not Answered</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 small text-secondary">
+                                <div class="nav-btn active sm"></div> <span>Current</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main: Question View -->
+            <div class="col-lg-9 order-lg-2">
+                <div id="questions-container">
+                    @for (int i = 0; i < Model.Questions.Count; i++)
+                    {
+                        var q = Model.Questions[i];
+                        <div class="question-view @(i == 0 ? "active" : "d-none")" id="q-view-@i" data-question-id="@q.Id">
+                            <div class="card-glass border-0">
+                                <div class="card-body p-4">
+                                    <div class="d-flex justify-content-between align-items-start mb-4">
+                                        <div class="d-flex gap-3">
+                                            <div class="question-number">@(i + 1)</div>
+                                            <h4 class="mb-0 pt-1">@q.Text</h4>
+                                        </div>
+                                        <span class="badge-status badge-draft">@q.Marks Marks</span>
+                                    </div>
+
+                                    <div class="options-list">
+                                        @foreach (var opt in q.Options)
+                                        {
+                                            <div class="option-card @(q.SelectedOptionId == opt.Id ? "selected" : "")" 
+                                                 id="opt-@opt.Id"
+                                                 onclick="selectOption('@q.Id', '@opt.Id', @i)">
+                                                <div class="option-check">
+                                                    <div class="dot"></div>
+                                                </div>
+                                                <div class="option-text">@opt.Text</div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent border-subtle p-4 d-flex justify-content-between">
+                                    <button type="button" class="btn btn-outline @(i == 0 ? "disabled" : "")" onclick="showQuestion(@(i - 1))">
+                                        <i class="bi bi-chevron-left me-2"></i>Previous
+                                    </button>
+                                    
+                                    @if (i == Model.Questions.Count - 1)
+                                    {
+                                        <button type="button" class="btn btn-primary px-5" data-bs-toggle="modal" data-bs-target="#submitModal">
+                                            Finish Exam<i class="bi bi-check-lg ms-2"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-primary" onclick="showQuestion(@(i + 1))">
+                                            Next Question<i class="bi bi-chevron-right ms-2"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content card-glass">
+            <div class="modal-header border-subtle">
+                <h5 class="modal-title fw-bold">Submit Exam?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body py-4">
+                <p class="text-secondary mb-0">Are you sure you want to submit your exam? You won't be able to change your answers after submission.</p>
+                <div id="unanswered-warning" class="mt-3 p-3 bg-warning bg-opacity-10 border border-warning rounded d-none">
+                    <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                    <span class="text-warning small">You still have <span id="unanswered-count">0</span> unanswered questions.</span>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Go Back</button>
+                <form asp-action="Submit" asp-route-attemptId="@Model.AttemptId" method="post">
+                    <button type="submit" class="btn btn-primary px-4">Submit Now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Exam configuration
+        const attemptId = "@Model.AttemptId";
+        const totalQuestions = @Model.Questions.Count;
+        let remainingSeconds = @Model.RemainingSeconds;
+        let currentIndex = 0;
+
+        // Initialize state
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProgress();
+            // Timer starts ONLY after clicking Begin Exam
+            setupAntiCheating();
+            
+            // Handle browser back/refresh
+            window.onbeforeunload = function() {
+                return "Your exam is in progress. Are you sure you want to leave?";
+            };
+
+            // Remove protection on form submit
+            document.querySelector('form').onsubmit = () => {
+                window.onbeforeunload = null;
+            };
+        });
+
+        function enterSecureMode() {
+            const docElm = document.documentElement;
+            if (docElm.requestFullscreen) {
+                docElm.requestFullscreen();
+            } else if (docElm.mozRequestFullScreen) {
+                docElm.mozRequestFullScreen();
+            } else if (docElm.webkitRequestFullScreen) {
+                docElm.webkitRequestFullScreen();
+            } else if (docElm.msRequestFullscreen) {
+                docElm.msRequestFullscreen();
+            }
+
+            document.getElementById('start-overlay').classList.add('d-none');
+            document.getElementById('main-exam-content').classList.remove('d-none');
+            startTimer();
+            setupAntiCheating();
+        }
+
+        let violationCount = 0;
+        const MAX_VIOLATIONS = 1; // Zero tolerance
+
+        function setupAntiCheating() {
+            // 1. Detect tab switching / minimizing
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    handleViolation(0, "Tab Switched / Window Minimized", true); // true = immediate submit
+                }
+            });
+
+            // 2. Detect window blur (losing focus)
+            window.addEventListener('blur', () => {
+                handleViolation(5, "Window Focus Lost", true);
+            });
+
+            // 3. Detect Fullscreen Exit
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement) {
+                    handleViolation(4, "Fullscreen Mode Exited", true);
+                }
+            });
+
+            // 4. Prevent Right-click
+            document.addEventListener('contextmenu', e => {
+                e.preventDefault();
+                logActivity(3, "Right-click attempted"); 
+            });
+
+            // 5. Prevent Copy, Paste, and Cut
+            document.addEventListener('copy', e => {
+                e.preventDefault();
+                logActivity(1, "Copy attempted"); 
+            });
+            document.addEventListener('paste', e => {
+                e.preventDefault();
+                logActivity(2, "Paste attempted"); 
+            });
+            document.addEventListener('cut', e => {
+                e.preventDefault();
+                logActivity(1, "Cut attempted"); 
+            });
+
+            // 6. Block sensitive keys (F12, PrintScreen, Ctrl+U, etc.)
+            document.addEventListener('keydown', e => {
+                // F12
+                if (e.keyCode === 123) {
+                    e.preventDefault();
+                    handleViolation(6, "DevTools Shortcut (F12)", true);
+                }
+                // PrintScreen 
+                if (e.keyCode === 44) {
+                    e.preventDefault();
+                    handleViolation(7, "Screenshot Attempt (PrintScreen)", false);
+                }
+                // Ctrl+F (Search), Ctrl+U (Source), Ctrl+S (Save), Ctrl+P (Print), Ctrl+Shift+I (Inspect)
+                if (e.ctrlKey && (e.keyCode === 70 || e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 80 || (e.shiftKey && e.keyCode === 73))) {
+                    e.preventDefault();
+                    if (e.keyCode === 70) {
+                        logActivity(8, "Search Attempted (Ctrl+F)");
+                    } else {
+                        handleViolation(6, "Security Violation (Shortcut)", true);
+                    }
+                }
+            });
+
+            // 7. Disable Drag and Drop
+            document.addEventListener('dragstart', e => e.preventDefault());
+            document.addEventListener('drop', e => e.preventDefault());
+        }
+
+        // Add CSS to disable text selection
+        const style = document.createElement('style');
+        style.innerHTML = `
+            #main-exam-content {
+                user-select: none !important;
+                -webkit-user-select: none !important;
+                -moz-user-select: none !important;
+                -ms-user-select: none !important;
+            }
+        `;
+        document.head.appendChild(style);
+
+        function handleViolation(type, details, isCritical) {
+            logActivity(type, details);
+            
+            if (isCritical) {
+                // Zero tolerance: Hide content and submit immediately
+                document.getElementById('main-exam-content').innerHTML = `
+                    <div class="container py-5 text-center">
+                        <div class="card-glass p-5 border-danger">
+                            <i class="bi bi-exclamation-triangle-fill display-1 text-danger mb-4"></i>
+                            <h2 class="text-danger fw-bold">Exam Terminated</h2>
+                            <p class="lead">Security violation detected: <strong>${details}</strong></p>
+                            <p class="text-secondary">Your exam has been automatically submitted due to zero-tolerance policy.</p>
+                            <div class="spinner-border text-primary mt-3" role="status"></div>
+                        </div>
+                    </div>`;
+                
+                setTimeout(() => {
+                    autoSubmit();
+                }, 2000);
+            } else {
+                alert(`SECURITY WARNING: ${details}. This activity has been logged.`);
+            }
+        }
+
+        async function logActivity(type, details) {
+            console.warn("Anti-Cheating:", details);
+            try {
+                await fetch('/ExamAttempt/LogActivity', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        attemptId: attemptId,
+                        activityType: type,
+                        details: details
+                    })
+                });
+            } catch (err) {
+                console.error("Failed to log activity:", err);
+            }
+        }
+
+        function startTimer() {
+            const timerInterval = setInterval(() => {
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                    return;
+                }
+
+                remainingSeconds--;
+                updateTimerDisplay();
+
+                // Periodic server sync (every 60 seconds)
+                if (remainingSeconds % 60 === 0) {
+                    syncTimerWithServer();
+                }
+            }, 1000);
+            
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(remainingSeconds / 60);
+            const seconds = remainingSeconds % 60;
+            
+            document.getElementById('timer-minutes').innerText = minutes.toString().padStart(2, '0');
+            document.getElementById('timer-seconds').innerText = seconds.toString().padStart(2, '0');
+
+            // Visual feedback for low time
+            const timerEl = document.getElementById('exam-timer');
+            if (remainingSeconds < 60) { // Last minute
+                timerEl.classList.add('time-critical');
+            } else if (remainingSeconds < 300) { // Last 5 minutes
+                timerEl.classList.add('time-warning');
+            }
+        }
+
+        async function syncTimerWithServer() {
+            try {
+                const response = await fetch(`/ExamAttempt/RemainingTime/${attemptId}`);
+                const data = await response.json();
+                if (data.success) {
+                    remainingSeconds = data.remaining;
+                    updateTimerDisplay();
+                }
+            } catch (err) {
+                console.error("Failed to sync timer:", err);
+            }
+        }
+
+        function showQuestion(index) {
+            if (index < 0 || index >= totalQuestions) return;
+
+            // Update views
+            document.getElementById(`q-view-${currentIndex}`).classList.add('d-none');
+            document.getElementById(`q-view-${currentIndex}`).classList.remove('active');
+            
+            document.getElementById(`q-view-${index}`).classList.remove('d-none');
+            document.getElementById(`q-view-${index}`).classList.add('active');
+
+            // Update nav buttons
+            document.getElementById(`nav-q-${currentIndex}`).classList.remove('active');
+            document.getElementById(`nav-q-${index}`).classList.add('active');
+
+            currentIndex = index;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function selectOption(questionId, optionId, index) {
+            // UI Feedback: Select the option
+            const questionContainer = document.getElementById(`q-view-${index}`);
+            questionContainer.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById(`opt-${optionId}`).classList.add('selected');
+
+            // Mark navigator as answered
+            document.getElementById(`nav-q-${index}`).classList.add('answered');
+
+            // Update progress
+            updateProgress();
+
+            // AJAX Save
+            try {
+                const response = await fetch('/ExamAttempt/SaveAnswer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        attemptId: attemptId,
+                        questionId: questionId,
+                        selectedOptionId: optionId
+                    })
+                });
+                
+                const result = await response.json();
+                if (!result.success) {
+                    // Handle error (e.g., toast)
+                    console.error("Save failed:", result.error);
+                }
+            } catch (err) {
+                console.error("Network error saving answer:", err);
+            }
+        }
+
+        function updateProgress() {
+            const answeredCount = document.querySelectorAll('.nav-btn.answered').length;
+            const percentage = (answeredCount / totalQuestions) * 100;
+            
+            document.getElementById('exam-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('progress-text').innerText = `Progress: ${answeredCount}/${totalQuestions}`;
+
+            // Update modal info
+            const unanswered = totalQuestions - answeredCount;
+            document.getElementById('unanswered-count').innerText = unanswered;
+            const warningEl = document.getElementById('unanswered-warning');
+            if (unanswered > 0) {
+                warningEl.classList.remove('d-none');
+            } else {
+                warningEl.classList.add('d-none');
+            }
+        }
+
+        function autoSubmit() {
+            window.onbeforeunload = null;
+            document.querySelector('form[action*="Submit"]').submit();
+        }
+    </script>
+}
+
+<style>
+    /* Specific Styles for Exam UI */
+    .exam-header {
+        background: var(--bg-primary);
+        border-bottom: 1px solid var(--border-subtle);
+        z-index: 1020;
+    }
+
+    .exam-badge {
+        width: 48px;
+        height: 48px;
+        background: var(--accent-glow);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent);
+        font-size: 1.5rem;
+    }
+
+    /* Timer Styles */
+    .timer-wrapper {
+        padding: 0.5rem 1.25rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 50px;
+        transition: var(--transition);
+    }
+
+    .timer-display {
+        font-family: 'Monaco', 'Consolas', monospace;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .time-warning {
+        border-color: var(--warning);
+    }
+    .time-warning .timer-display, .time-warning .timer-icon {
+        color: var(--warning);
+    }
+
+    .time-critical {
+        border-color: var(--danger);
+        animation: pulse-danger 1s infinite;
+    }
+    .time-critical .timer-display, .time-critical .timer-icon {
+        color: var(--danger);
+    }
+
+    @@keyframes pulse-danger {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* Question Navigator */
+    .question-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+        gap: 8px;
+    }
+
+    .nav-btn {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .nav-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .nav-btn.active {
+        background: var(--accent-glow);
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .nav-btn.answered {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+    }
+
+    .nav-btn.sm {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        cursor: default;
+    }
+
+    /* Option Cards */
+    .option-card {
+        display: flex;
+        align-items: center;
+        padding: 1.25rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .option-card:hover {
+        border-color: var(--accent);
+        transform: translateX(5px);
+    }
+
+    .option-card.selected {
+        background: var(--accent-glow);
+        border-color: var(--accent);
+    }
+
+    .option-check {
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--border-subtle);
+        border-radius: 50%;
+        margin-right: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: var(--transition);
+    }
+
+    .option-card.selected .option-check {
+        border-color: var(--accent);
+    }
+
+    .option-check .dot {
+        width: 12px;
+        height: 12px;
+        background: var(--accent);
+        border-radius: 50%;
+        transform: scale(0);
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .option-card.selected .option-check .dot {
+        transform: scale(1);
+    }
+
+    .option-text {
+        font-size: 1.05rem;
+        color: var(--text-primary);
+    }
+
+    .bg-accent {
+        background-color: var(--accent) !important;
+    }
+
+    .fixed-inset {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    .max-w-500 { max-width: 500px; }
+</style>

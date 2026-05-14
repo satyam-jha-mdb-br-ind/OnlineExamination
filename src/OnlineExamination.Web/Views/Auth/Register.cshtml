@@ -1,0 +1,152 @@
+@model OnlineExamination.Application.DTOs.Auth.RegisterDto
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<section class="auth-shell section-padding py-4 py-lg-5">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="auth-side-panel h-100 p-4 p-xl-5 d-flex flex-column justify-content-between animate-fade-in">
+                <div>
+                    <span class="badge bg-white text-primary fw-700 mb-4">New Account</span>
+                    <h2 class="display-6 fw-800 mb-3 text-white">Build your learning ecosystem</h2>
+                    <p class="text-white-50 mb-4">Register as student or teacher and begin conducting, attempting, and analyzing exams in one place.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="feature-chip"><i class="bi bi-mortarboard me-1"></i> Student Ready</span>
+                        <span class="feature-chip"><i class="bi bi-person-workspace me-1"></i> Teacher Tools</span>
+                        <span class="feature-chip"><i class="bi bi-shield-check me-1"></i> Secure Workflow</span>
+                    </div>
+                </div>
+                <small class="text-white-50">Your profile powers a personalized dashboard after onboarding.</small>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ep-card animate-fade-in p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="brand-icon mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <h1 class="h3 fw-800 mb-1">Create Account</h1>
+                    <p class="text-slate-500 mb-0">Set up your profile to get started with ExamPortal.</p>
+                </div>
+
+                <form asp-action="Register" method="post" id="registerForm" onsubmit="setBtnLoading('regSubmit')">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0 small py-2 mb-4"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="FullName" class="form-label">Full Name</label>
+                                <input asp-for="FullName" class="form-control" placeholder="John Doe" />
+                                <span asp-validation-for="FullName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Email" class="form-label">Email Address</label>
+                                <input asp-for="Email" class="form-control" placeholder="john@example.com" />
+                                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <input asp-for="Password" type="password" class="form-control border-end-0" placeholder="••••••••" />
+                                    <button type="button" class="input-group-text bg-white border-start-0 text-slate-500 password-toggle" aria-label="Show password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="••••••••" />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label asp-for="Role" class="form-label">I am joining as a:</label>
+                                <select asp-for="Role" class="form-select" id="roleSelect" onchange="toggleStudentFields()">
+                                    <option value="Student">Student (I want to take exams)</option>
+                                    <option value="Teacher">Teacher (I want to create exams)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="studentFields" class="animate-fade-in">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="StudentId" class="form-label">Student ID / Enrollment No.</label>
+                                        <input asp-for="StudentId" class="form-control" placeholder="STU-2024-001" />
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="DateOfBirth" class="form-label">Date of Birth</label>
+                                        <input asp-for="DateOfBirth" type="date" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                                        <input asp-for="PhoneNumber" class="form-control" placeholder="+91 00000 00000" />
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label asp-for="Address" class="form-label">Home Address</label>
+                                        <textarea asp-for="Address" class="form-control" rows="2" placeholder="Full residential address..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 mt-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="terms" required>
+                        <label class="form-check-label small text-slate-500" for="terms">
+                            I agree to the <a href="#" class="text-primary fw-600">Terms of Service</a> and <a href="#" class="text-primary fw-600">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" id="regSubmit" class="btn btn-primary w-100 py-2 py-md-3 mb-3">
+                        Create My Account <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                    <div class="text-center">
+                        <p class="text-slate-500 small mb-0">
+                            Already have an account?
+                            <a asp-action="Login" class="text-primary fw-700">Sign In Instead</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleStudentFields() {
+            const role = document.getElementById('roleSelect').value;
+            const fields = document.getElementById('studentFields');
+            if (role === 'Student') {
+                fields.classList.remove('d-none');
+                fields.classList.add('animate-fade-in');
+            } else {
+                fields.classList.add('d-none');
+            }
+        }
+        // Initialize
+        toggleStudentFields();
+    </script>
+}

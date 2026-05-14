@@ -1,0 +1,108 @@
+@model OnlineExamination.Application.DTOs.Question.CreateQuestionDto
+@using OnlineExamination.Domain.Enums
+@{
+    ViewData["Title"] = "Add Question";
+}
+
+<div class="container animate-in" style="max-width: 750px;">
+    <div class="mb-4">
+        <h1 class="fw-800 mb-1"><i class="bi bi-plus-circle text-primary me-2"></i>Add Question</h1>
+        <p class="text-slate-500 mb-0">Add a new question with options and mark the correct answer.</p>
+    </div>
+
+    <div class="ep-card">
+        <div class="ep-card-body p-4">
+            <form asp-action="Create" method="post" onsubmit="setBtnLoading('questionCreateSubmit')">
+                <input type="hidden" asp-for="ExamId" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-0"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Text" class="form-label"></label>
+                    <textarea asp-for="Text" class="form-control" rows="3" placeholder="e.g., What is the time complexity of binary search?"></textarea>
+                    <span asp-validation-for="Text" class="text-danger"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Type" class="form-label"></label>
+                        <select asp-for="Type" class="form-select"
+                                asp-items="@(new SelectList(Enum.GetValues<QuestionType>()))">
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Marks" class="form-label"></label>
+                        <input asp-for="Marks" class="form-control" />
+                        <span asp-validation-for="Marks" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Difficulty" class="form-label"></label>
+                        <select asp-for="Difficulty" class="form-select"
+                                asp-items="@(new SelectList(Enum.GetValues<DifficultyLevel>()))">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-list-check me-1"></i>Answer Options
+                    </label>
+                    <p class="small text-secondary mb-3">Enter the options and select the correct answer.</p>
+
+                    @{
+                        var optionLabels = new[] { "A", "B", "C", "D" };
+                    }
+                    @for (int i = 0; i < 4; i++)
+                    {
+                        <div class="d-flex align-items-center gap-3 mb-3 p-3 rounded bg-slate-50 border">
+                            <span class="badge badge-info">@optionLabels[i]</span>
+                            <div class="flex-grow-1">
+                                <input asp-for="Options[i].Text" class="form-control" placeholder="Option @optionLabels[i]" />
+                            </div>
+                            <div class="form-check">
+                                <input type="radio" name="correctOption" value="@i"
+                                       class="form-check-input"
+                                       id="correct_@i"
+                                       @(Model.Options[i].IsCorrect ? "checked" : "")
+                                       onchange="setCorrectOption(@i)" />
+                                <label class="form-check-label small text-secondary" for="correct_@i">Correct</label>
+                            </div>
+                            <input type="hidden" name="Options[@i].IsCorrect" id="isCorrect_@i" value="@Model.Options[i].IsCorrect.ToString().ToLower()" />
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" id="questionCreateSubmit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>Add Question
+                    </button>
+                    <a asp-controller="Exam" asp-action="Details" asp-route-id="@Model.ExamId" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setCorrectOption(index) {
+            // Reset all IsCorrect hidden fields to false
+            for (let i = 0; i < 4; i++) {
+                document.getElementById('isCorrect_' + i).value = 'false';
+            }
+            // Set the selected one to true
+            document.getElementById('isCorrect_' + index).value = 'true';
+        }
+
+        // Initialize: if no option is marked correct, default to first
+        document.addEventListener('DOMContentLoaded', function () {
+            const radios = document.querySelectorAll('input[name="correctOption"]');
+            const anyChecked = Array.from(radios).some(r => r.checked);
+            if (!anyChecked && radios.length > 0) {
+                radios[0].checked = true;
+                setCorrectOption(0);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,178 @@
+@using OnlineExamination.Application.Interfaces
+@using OnlineExamination.Domain.Enums
+@model List<TeacherManagementDto>
+
+@{
+    ViewData["Title"] = "Teacher Management";
+}
+
+<div class="animate-fade-in">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Teacher Management</h2>
+            <p class="text-secondary mb-0">Review registration requests and manage teacher access.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                Total Teachers: @Model.Count
+            </span>
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill">
+                Pending: @Model.Count(t => t.Status == TeacherStatus.PendingApproval)
+            </span>
+        </div>
+    </div>
+
+    <!-- Teacher List Card -->
+    <div class="card border-0 shadow-sm overflow-hidden ep-card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary small text-uppercase">
+                    <tr>
+                        <th class="ps-4 py-3">Teacher</th>
+                        <th class="py-3">Status</th>
+                        <th class="py-3">Exams</th>
+                        <th class="py-3 text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="py-4">
+                                    <i class="bi bi-people fs-1 text-light"></i>
+                                    <p class="text-secondary mt-2">No teachers found in the system.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var teacher in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="avatar-circle bg-primary-subtle text-primary fw-bold">
+                                        @teacher.FullName.Substring(0, 1).ToUpper()
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold text-dark">@teacher.FullName</div>
+                                        <div class="small text-secondary">@teacher.Email</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                @{
+                                    var badgeClass = teacher.Status switch
+                                    {
+                                        TeacherStatus.Approved => "bg-success",
+                                        TeacherStatus.PendingApproval => "bg-warning",
+                                        TeacherStatus.Rejected => "bg-danger",
+                                        TeacherStatus.Suspended => "bg-secondary",
+                                        TeacherStatus.Blocked => "bg-dark",
+                                        _ => "bg-primary"
+                                    };
+                                }
+                                <span class="badge @badgeClass rounded-pill px-3">@teacher.Status</span>
+                            </td>
+                            <td class="py-3">
+                                <div class="d-flex align-items-center gap-1">
+                                    <i class="bi bi-journal-text text-primary"></i>
+                                    <span class="fw-medium">@teacher.ExamCount</span>
+                                </div>
+                            </td>
+                            <td class="py-3 text-end pe-4">
+                                <div class="dropdown">
+                                    <button class="btn btn-light btn-sm shadow-none border" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg p-2 animate-fade-in">
+                                        @if (teacher.Status != TeacherStatus.Approved)
+                                        {
+                                            <li>
+                                                <form asp-action="UpdateTeacherStatus" method="post">
+                                                    <input type="hidden" name="teacherId" value="@teacher.Id" />
+                                                    <input type="hidden" name="status" value="@TeacherStatus.Approved" />
+                                                    <button type="submit" class="dropdown-item rounded-2 text-success">
+                                                        <i class="bi bi-check-circle me-2"></i>Approve
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        @if (teacher.Status == TeacherStatus.PendingApproval)
+                                        {
+                                            <li>
+                                                <form asp-action="UpdateTeacherStatus" method="post">
+                                                    <input type="hidden" name="teacherId" value="@teacher.Id" />
+                                                    <input type="hidden" name="status" value="@TeacherStatus.Rejected" />
+                                                    <button type="submit" class="dropdown-item rounded-2 text-danger">
+                                                        <i class="bi bi-x-circle me-2"></i>Reject
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        @if (teacher.Status == TeacherStatus.Approved)
+                                        {
+                                            <li>
+                                                <form asp-action="UpdateTeacherStatus" method="post">
+                                                    <input type="hidden" name="teacherId" value="@teacher.Id" />
+                                                    <input type="hidden" name="status" value="@TeacherStatus.Suspended" />
+                                                    <button type="submit" class="dropdown-item rounded-2 text-warning">
+                                                        <i class="bi bi-pause-circle me-2"></i>Suspend
+                                                    </button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form asp-action="UpdateTeacherStatus" method="post">
+                                                    <input type="hidden" name="teacherId" value="@teacher.Id" />
+                                                    <input type="hidden" name="status" value="@TeacherStatus.Blocked" />
+                                                    <input type="hidden" name="reason" value="Violation of terms" />
+                                                    <button type="submit" class="dropdown-item rounded-2 text-danger">
+                                                        <i class="bi bi-slash-circle me-2"></i>Block
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                        @if (teacher.Status == TeacherStatus.Blocked || teacher.Status == TeacherStatus.Suspended || teacher.Status == TeacherStatus.Rejected)
+                                        {
+                                            <li>
+                                                <form asp-action="UpdateTeacherStatus" method="post">
+                                                    <input type="hidden" name="teacherId" value="@teacher.Id" />
+                                                    <input type="hidden" name="status" value="@TeacherStatus.Approved" />
+                                                    <button type="submit" class="dropdown-item rounded-2 text-success">
+                                                        <i class="bi bi-arrow-repeat me-2"></i>Reactivate
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+    
+    .dropdown-item {
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .dropdown-item:hover {
+        background-color: var(--bs-light);
+    }
+</style>

@@ -1,0 +1,221 @@
+@using OnlineExamination.Application.DTOs.ExamAttempt
+@model ExamResultDto
+@{
+    ViewData["Title"] = "Exam Result: " + Model.ExamTitle;
+}
+
+<div class="container animate-fade-in py-5">
+    <div class="max-w-800 mx-auto">
+        <!-- Result Header -->
+        <div class="text-center mb-5">
+            <div class="result-badge-container mb-4">
+                @if (Model.IsPassed)
+                {
+                    <div class="result-icon success animate-bounce">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <h1 class="display-5 fw-bold text-success mt-3">Congratulations!</h1>
+                    <p class="text-secondary">You have successfully passed the exam.</p>
+                }
+                else
+                {
+                    <div class="result-icon danger animate-shake">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                    </div>
+                    <h1 class="display-5 fw-bold text-danger mt-3">Keep Trying!</h1>
+                    <p class="text-secondary">You didn't reach the passing score this time.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Main Score Card -->
+        <div class="card-glass border-0 overflow-visible mb-4">
+            <div class="score-overlay">
+                <div class="score-circle">
+                    <div class="value">@Model.Percentage<span class="unit">%</span></div>
+                    <div class="label">Total Score</div>
+                </div>
+            </div>
+            
+            <div class="card-body pt-5 px-4 pb-4">
+                <div class="row g-4 text-center mt-4">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item">
+                            <div class="val">@Model.TotalScore / @Model.TotalMarks</div>
+                            <div class="lab">Marks</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item">
+                            <div class="val text-success">@Model.CorrectAnswers</div>
+                            <div class="lab">Correct</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item">
+                            <div class="val text-danger">@Model.WrongAnswers</div>
+                            <div class="lab">Wrong</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-item">
+                            <div class="val text-warning">@Model.UnansweredQuestions</div>
+                            <div class="lab">Skipped</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 p-4 bg-secondary bg-opacity-50 rounded-4 border border-subtle">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 border-end-md border-subtle">
+                            <div class="d-flex align-items-center gap-3 mb-3 mb-md-0">
+                                <div class="icon-sm bg-accent-glow text-accent">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-secondary">Time Taken</div>
+                                    <div class="fw-bold">@Model.TimeTaken</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 ps-md-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="icon-sm bg-accent-glow text-accent">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-secondary">Submitted On</div>
+                                    <div class="fw-bold">@(Model.SubmittedAt?.ToString("MMM dd, yyyy HH:mm") ?? "N/A")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-center mt-5">
+            <a asp-action="Review" asp-route-attemptId="@Model.AttemptId" class="btn btn-primary px-5 py-3 no-print">
+                <i class="bi bi-eye me-2"></i>Review My Answers
+            </a>
+            <button onclick="window.print()" class="btn btn-outline-primary px-5 py-3 no-print">
+                <i class="bi bi-printer me-2"></i>Download Report
+            </button>
+            <a asp-action="AvailableExams" class="btn btn-outline px-5 py-3 no-print">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .max-w-800 { max-width: 800px; }
+    
+    .result-icon {
+        font-size: 5rem;
+        line-height: 1;
+    }
+    .result-icon.success { color: var(--success); }
+    .result-icon.danger { color: var(--danger); }
+
+    .score-overlay {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+    }
+
+    .score-circle {
+        width: 160px;
+        height: 160px;
+        background: var(--bg-card);
+        border: 4px solid var(--accent);
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .score-circle .value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1;
+    }
+
+    .score-circle .value .unit {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--accent);
+    }
+
+    .score-circle .label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-secondary);
+        margin-top: 5px;
+    }
+
+    .stat-item .val {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+
+    .stat-item .lab {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.5px;
+    }
+
+    .icon-sm {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @@media (min-width: 768px) {
+        .border-end-md { border-right: 1px solid var(--border-subtle) !important; }
+    }
+
+    .animate-bounce {
+        animation: bounce 2s infinite;
+    }
+
+    .animate-shake {
+        animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        animation-iteration-count: 3;
+    }
+
+    @@keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+        40% {transform: translateY(-20px);}
+        60% {transform: translateY(-10px);}
+    }
+
+    @@keyframes shake {
+        10%, 90% { transform: translate3d(-1px, 0, 0); }
+        20%, 80% { transform: translate3d(2px, 0, 0); }
+        30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+        40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+    @@media print {
+        .no-print { display: none !important; }
+        body { background: white !important; }
+        .card-glass { 
+            background: white !important; 
+            border: 1px solid #dee2e6 !important;
+            box-shadow: none !important;
+        }
+        .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
+</style>

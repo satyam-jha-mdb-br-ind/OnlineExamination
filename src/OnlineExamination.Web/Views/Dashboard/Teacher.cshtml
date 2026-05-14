@@ -1,0 +1,83 @@
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+}
+
+<div class="container animate-fade-in py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <div class="badge-role mb-2">Instructor Access</div>
+            <h1 class="display-6 fw-800 mb-1">Welcome, <span class="text-primary">Educator</span></h1>
+            <p class="text-slate-500 mb-0">Create engaging exams and track student performance.</p>
+        </div>
+        <div class="d-none d-md-block">
+            <a asp-controller="Exam" asp-action="Create" class="btn btn-primary px-4 py-2">
+                <i class="bi bi-plus-lg me-2"></i>New Examination
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="metric-card"><p class="small text-slate-500 mb-1">Total Exams</p><h3 class="fw-800 mb-0">12</h3></div></div>
+        <div class="col-md-4"><div class="metric-card"><p class="small text-slate-500 mb-1">Active Sessions</p><h3 class="fw-800 mb-0">5</h3></div></div>
+        <div class="col-md-4"><div class="metric-card"><p class="small text-slate-500 mb-1">Students Evaluated</p><h3 class="fw-800 mb-0">458</h3></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="ep-card mb-4">
+                <div class="ep-card-header">
+                    <h5 class="mb-0 fw-700">Recent Results</h5>
+                </div>
+                <div class="ep-card-body text-center py-5">
+                    <i class="bi bi-graph-up-arrow opacity-25" style="font-size: 3rem;"></i>
+                    <p class="text-slate-500 mt-3 mb-0">Detailed class analytics appear here after your next exam session.</p>
+                </div>
+            </div>
+
+            <div class="ep-card p-4 text-white" style="background: #000;">
+                <h5 class="fw-bold mb-2">Priority Support</h5>
+                <p class="small text-white-50 mb-4">Developed by Satyam Jha. Contact us for institutional setup or system inquiries.</p>
+                    <a asp-controller="Home" asp-action="Contact" class="btn btn-light btn-sm fw-bold">Contact Developer</a>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="ep-card h-100">
+                <div class="ep-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-700">Manage My Exams</h5>
+                    <a asp-controller="Exam" asp-action="Index" class="text-primary text-decoration-none small fw-700">View All</a>
+                </div>
+                <div class="ep-card-body p-0">
+                    <div class="exam-mini-list">
+                        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">Mathematics Midterm 2024</div>
+                                <div class="small text-slate-500">35 Questions • 200 Students</div>
+                            </div>
+                            <span class="badge badge-success">Active</span>
+                        </div>
+                        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">Physics Quiz - Chapter 3</div>
+                                <div class="small text-slate-500">10 Questions • 45 Students</div>
+                            </div>
+                            <span class="badge badge-danger">Closed</span>
+                        </div>
+                        <div class="p-4 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">Advanced Chemistry Final</div>
+                                <div class="small text-slate-500">50 Questions • Draft</div>
+                            </div>
+                            <span class="badge badge-warning">Draft</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 border-top text-center">
+                    <a asp-controller="Exam" asp-action="Index" class="btn btn-outline w-100">
+                        Open Exam Manager
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

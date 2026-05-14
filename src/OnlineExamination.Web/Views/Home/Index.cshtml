@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Home - Secure Online Examination System";
+}
+
+<section class="pt-3 pt-lg-4 animate-on-scroll">
+    <div class="hero-shell position-relative">
+        <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active position-relative" style="min-height: 540px;">
+                    <img src="/images/hero/students.png" class="w-100 h-100 object-fit-cover position-absolute top-0 start-0" alt="Students giving online exams" />
+                    <div class="hero-overlay"></div>
+                    <div class="hero-content glass-panel p-4 p-lg-5">
+                        <span class="badge badge-info mb-3">Student Excellence</span>
+                        <h1 class="display-5 fw-800 text-white mb-3">Secure Digital Exams Built For Modern Students</h1>
+                        <p class="text-white-50 mb-4">Experience a seamless, focused, and fully responsive examination journey on any device. Monitor your progress and achieve your best results.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-controller="Auth" asp-action="Register" class="btn btn-primary px-4">Start Your Test <i class="bi bi-arrow-right ms-2"></i></a>
+                            <a asp-controller="Auth" asp-action="Login" class="btn btn-light px-4">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item position-relative" style="min-height: 540px;">
+                    <img src="/images/hero/teacher.png" class="w-100 h-100 object-fit-cover position-absolute top-0 start-0" alt="Teacher management dashboard" />
+                    <div class="hero-overlay"></div>
+                    <div class="hero-content glass-panel p-4 p-lg-5">
+                        <span class="badge badge-info mb-3">Teacher Productivity</span>
+                        <h2 class="display-6 fw-700 text-white mb-3">Create, Publish, And Evaluate In Minutes</h2>
+                        <p class="text-white-50 mb-4">Smart question creation, instant analytics, and efficient exam management. Focus on teaching while we handle the assessment workflow.</p>
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary px-4">Manage Exams <i class="bi bi-layout-text-window-reverse ms-2"></i></a>
+                    </div>
+                </div>
+                <div class="carousel-item position-relative" style="min-height: 540px;">
+                    <img src="/images/hero/admin.png" class="w-100 h-100 object-fit-cover position-absolute top-0 start-0" alt="AI proctoring and admin control" />
+                    <div class="hero-overlay"></div>
+                    <div class="hero-content glass-panel p-4 p-lg-5">
+                        <span class="badge badge-info mb-3">AI Proctoring & Security</span>
+                        <h2 class="display-6 fw-700 text-white mb-3">Advanced Anti-Cheating & System Monitoring</h2>
+                        <p class="text-white-50 mb-4">Webcam proctoring, suspicious activity detection, and centralized admin control for a truly secure examination ecosystem.</p>
+                        <a asp-controller="Home" asp-action="Contact" class="btn btn-light px-4">Request Security Demo <i class="bi bi-shield-lock ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding animate-on-scroll">
+    <div class="text-center mb-5">
+        <span class="badge badge-info mb-3">Why ExamPortal</span>
+        <h2 class="section-title fw-800">A Premium UI For Every Academic Role</h2>
+        <p class="text-slate-500 mx-auto max-w-2xl mb-0">Purpose-built modules for students, teachers, and administrators with consistent layouts, clean interactions, and powerful data visibility.</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-3">
+            <article class="ep-card h-100 p-4">
+                <div class="metric-icon mb-3 bg-info bg-opacity-10 text-info"><i class="bi bi-alarm"></i></div>
+                <h5 class="fw-700 mb-2">Timed Sessions</h5>
+                <p class="text-slate-500 mb-0">Exam timers, attempt flow, and smooth progression for uninterrupted assessments.</p>
+            </article>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <article class="ep-card h-100 p-4">
+                <div class="metric-icon mb-3 bg-primary bg-opacity-10 text-primary"><i class="bi bi-shield-lock"></i></div>
+                <h5 class="fw-700 mb-2">Secure Attempting</h5>
+                <p class="text-slate-500 mb-0">Integrity-focused exam lifecycle designed for institutional-grade reliability.</p>
+            </article>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <article class="ep-card h-100 p-4">
+                <div class="metric-icon mb-3 bg-success bg-opacity-10 text-success"><i class="bi bi-bar-chart"></i></div>
+                <h5 class="fw-700 mb-2">Live Analytics</h5>
+                <p class="text-slate-500 mb-0">Instant score summaries and performance insights for faster decision-making.</p>
+            </article>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <article class="ep-card h-100 p-4">
+                <div class="metric-icon mb-3 bg-warning bg-opacity-10 text-warning"><i class="bi bi-phone"></i></div>
+                <h5 class="fw-700 mb-2">Responsive UX</h5>
+                <p class="text-slate-500 mb-0">Clean modern interfaces tailored for mobile, tablet, and desktop screens.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="animate-on-scroll mb-5">
+    <div class="stats-panel p-4 p-lg-5">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-lg-3">
+                <h3 class="fw-800 text-info mb-1">500+</h3>
+                <p class="mb-0 text-white-50 small">Exam Templates</p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h3 class="fw-800 text-info mb-1">10K+</h3>
+                <p class="mb-0 text-white-50 small">Student Accounts</p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h3 class="fw-800 text-info mb-1">99.9%</h3>
+                <p class="mb-0 text-white-50 small">Uptime SLA</p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h3 class="fw-800 text-info mb-1">24/7</h3>
+                <p class="mb-0 text-white-50 small">Support Coverage</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding pt-4 animate-on-scroll">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+            <div class="ep-card h-100 p-4 p-lg-5">
+                <span class="badge badge-info mb-3">Dashboard Experience</span>
+                <h3 class="fw-800 mb-3">Centralized management for exams, questions, and outcomes</h3>
+                <p class="text-slate-500 mb-4">A modern dashboard lets educators quickly create exams, monitor attempts, and review results from a single clean workspace.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Open My Dashboard</a>
+                    <a asp-controller="Home" asp-action="Privacy" class="btn btn-outline">Privacy & Security</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ep-card h-100 p-4 d-flex flex-column justify-content-between">
+                <h5 class="fw-700 mb-3">Quick Access</h5>
+                <div class="d-grid gap-2">
+                    <a asp-controller="Auth" asp-action="Login" class="btn btn-outline text-start"><i class="bi bi-box-arrow-in-right me-2"></i>Existing User Login</a>
+                    <a asp-controller="Auth" asp-action="Register" class="btn btn-primary text-start"><i class="bi bi-person-plus me-2"></i>Create New Account</a>
+                    <a asp-controller="Home" asp-action="Contact" class="btn btn-outline text-start"><i class="bi bi-headset me-2"></i>Contact Support</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

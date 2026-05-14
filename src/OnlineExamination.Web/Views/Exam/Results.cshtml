@@ -1,0 +1,109 @@
+@using OnlineExamination.Application.DTOs.ExamAttempt
+@using OnlineExamination.Domain.Enums
+@model List<ExamAttemptDto>
+@{
+    ViewData["Title"] = "Exam Results Report";
+    var examId = ViewBag.ExamId;
+}
+
+<div class="container py-4 animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <div>
+            <h2 class="fw-bold mb-1">Exam Results Report</h2>
+            <p class="text-secondary mb-0">Detailed student performance for this exam.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn btn-outline-primary px-4">
+                <i class="bi bi-printer me-2"></i>Print / Download PDF
+            </button>
+            <a asp-action="Details" asp-route-id="@examId" class="btn btn-outline-secondary px-4">Back to Details</a>
+        </div>
+    </div>
+
+    <div class="card-glass border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="ps-4">Student</th>
+                            <th>Status</th>
+                            <th>Started At</th>
+                            <th>Submitted At</th>
+                            <th>Score</th>
+                            <th>Result</th>
+                            <th class="text-end pe-4 no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-secondary">
+                                    <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                    No attempts recorded yet.
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold">@item.StudentName</div>
+                                    <div class="small text-secondary">@item.StudentEmail</div>
+                                </td>
+                                <td>
+                                    @if (item.Status == AttemptStatus.Submitted)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success">Submitted</span>
+                                    }
+                                    else if (item.Status == AttemptStatus.InProgress)
+                                    {
+                                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning">In Progress</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Timed Out</span>
+                                    }
+                                </td>
+                                <td class="small">@item.StartedAt.ToString("MMM dd, HH:mm")</td>
+                                <td class="small">@(item.SubmittedAt?.ToString("MMM dd, HH:mm") ?? "-")</td>
+                                <td class="fw-bold">@item.Score / @item.TotalMarks</td>
+                                <td>
+                                    @if (item.Status == AttemptStatus.Submitted)
+                                    {
+                                        <span class="badge @(item.IsPassed ? "bg-success" : "bg-danger")">
+                                            @(item.IsPassed ? "PASS" : "FAIL") (@item.Percentage%)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">-</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4 no-print">
+                                    <a asp-controller="ExamAttempt" asp-action="Result" asp-route-attemptId="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        View Full Result
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @@media print {
+        .no-print { display: none !important; }
+        body { background: white !important; }
+        .card-glass { 
+            background: white !important; 
+            border: 1px solid #dee2e6 !important;
+            box-shadow: none !important;
+        }
+        .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
+</style>

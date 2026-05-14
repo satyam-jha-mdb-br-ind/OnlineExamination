@@ -1,0 +1,204 @@
+@using OnlineExamination.Application.DTOs.ExamAttempt
+@model List<ReviewQuestionDto>
+@{
+    var result = ViewBag.ExamResult as ExamResultDto;
+    ViewData["Title"] = "Review: " + (result?.ExamTitle ?? "Exam");
+}
+
+<div class="container animate-fade-in py-4">
+    <!-- Review Header -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item small"><a asp-action="AvailableExams" class="text-accent text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item small"><a asp-action="Result" asp-route-attemptId="@result?.AttemptId" class="text-accent text-decoration-none">Result</a></li>
+                    <li class="breadcrumb-item small active" aria-current="page">Review</li>
+                </ol>
+            </nav>
+            <h1 class="mb-1">Exam Review</h1>
+            <p class="text-secondary mb-0">Review your answers and learn from your mistakes.</p>
+        </div>
+        
+        @if (result != null)
+        {
+            <div class="card-glass py-2 px-4 d-flex align-items-center gap-4">
+                <div class="text-center">
+                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Score</div>
+                    <div class="fw-bold text-accent">@result.TotalScore / @result.TotalMarks</div>
+                </div>
+                <div class="vr border-subtle h-50"></div>
+                <div class="text-center">
+                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 0.65rem;">Status</div>
+                    @if (result.IsPassed)
+                    {
+                        <div class="fw-bold text-success">PASSED</div>
+                    }
+                    else
+                    {
+                        <div class="fw-bold text-danger">FAILED</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Review Questions -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            @foreach (var q in Model)
+            {
+                <div class="card-glass mb-4 overflow-hidden @(q.IsCorrect ? "border-success-subtle" : q.IsUnanswered ? "border-warning-subtle" : "border-danger-subtle")">
+                    <div class="card-header border-subtle py-3 d-flex justify-content-between align-items-center @(q.IsCorrect ? "bg-success-subtle" : q.IsUnanswered ? "bg-warning-subtle" : "bg-danger-subtle")">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="question-number sm">@q.OrderIndex</div>
+                            <span class="fw-semibold">Question @q.OrderIndex</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (q.IsCorrect)
+                            {
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Correct
+                                </span>
+                                <span class="text-success small fw-bold">+@q.Marks Marks</span>
+                            }
+                            else if (q.IsUnanswered)
+                            {
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2">
+                                    <i class="bi bi-dash-circle-fill me-1"></i> Unanswered
+                                </span>
+                                <span class="text-muted small fw-bold">0 Marks</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2">
+                                    <i class="bi bi-x-circle-fill me-1"></i> Incorrect
+                                </span>
+                                <span class="text-danger small fw-bold">0 Marks</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <h5 class="mb-4">@q.Text</h5>
+
+                        <div class="options-review">
+                            @foreach (var opt in q.Options)
+                            {
+                                string statusClass = "";
+                                string icon = "bi-circle";
+                                
+                                if (opt.IsCorrect) 
+                                {
+                                    statusClass = "correct-opt";
+                                    icon = "bi-check-circle-fill";
+                                }
+                                else if (opt.IsSelected && !opt.IsCorrect)
+                                {
+                                    statusClass = "wrong-opt";
+                                    icon = "bi-x-circle-fill";
+                                }
+
+                                <div class="review-option @statusClass @(opt.IsSelected ? "selected-by-user" : "")">
+                                    <div class="review-icon">
+                                        <i class="bi @icon"></i>
+                                    </div>
+                                    <div class="review-text flex-grow-1">@opt.Text</div>
+                                    
+                                    @if (opt.IsSelected)
+                                    {
+                                        <span class="user-choice-badge">Your Choice</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            
+            <div class="text-center mt-5 mb-5">
+                <a asp-action="AvailableExams" class="btn btn-primary px-5 py-3">
+                    <i class="bi bi-house me-2"></i>Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-success-subtle { background: rgba(34, 197, 94, 0.05) !important; }
+    .bg-danger-subtle { background: rgba(239, 68, 68, 0.05) !important; }
+    .bg-warning-subtle { background: rgba(245, 158, 11, 0.05) !important; }
+    
+    .border-success-subtle { border-color: rgba(34, 197, 94, 0.2) !important; }
+    .border-danger-subtle { border-color: rgba(239, 68, 68, 0.2) !important; }
+    .border-warning-subtle { border-color: rgba(245, 158, 11, 0.2) !important; }
+
+    .question-number.sm {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
+
+    .review-option {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        transition: var(--transition);
+        position: relative;
+    }
+
+    .review-icon {
+        width: 24px;
+        height: 24px;
+        margin-right: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .correct-opt {
+        border-color: var(--success) !important;
+        background: rgba(34, 197, 94, 0.08) !important;
+    }
+    .correct-opt .review-icon, .correct-opt .review-text {
+        color: var(--success) !important;
+    }
+
+    .wrong-opt {
+        border-color: var(--danger) !important;
+        background: rgba(239, 68, 68, 0.08) !important;
+    }
+    .wrong-opt .review-icon, .wrong-opt .review-text {
+        color: var(--danger) !important;
+    }
+
+    .selected-by-user.review-option:not(.correct-opt):not(.wrong-opt) {
+        border-color: var(--accent);
+    }
+
+    .user-choice-badge {
+        font-size: 0.6rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: var(--accent);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-left: 10px;
+    }
+
+    .correct-opt.selected-by-user::after {
+        content: '\F272'; /* bi-check-lg */
+        font-family: 'bootstrap-icons';
+        position: absolute;
+        right: 15px;
+        color: var(--success);
+        font-weight: bold;
+    }
+</style>
